@@ -1,0 +1,1853 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>KNIT-MAS 97™ — The Internet's Least Tasteful TLS Inspector</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<style>
+  :root {
+    --holly: #00FF66;
+    --sunburn: #C40024;
+    --eggnog: #FFF3B0;
+    --mustard: #FFEA00;
+    --dialup: #540078;
+    --lipstick: #FF39B8;
+    --teal: #008080;
+    --soot: #170D20;
+    --cyan: #00FFFF;
+    --gray-face: #C0C0C0;
+    --gray-hi: #FFFFFF;
+    --gray-sh: #808080;
+    --gray-dk: #404040;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background-color: var(--teal);
+    background-image:
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 10px),
+      repeating-linear-gradient(-45deg, rgba(23,13,32,0.08) 0 2px, transparent 2px 10px);
+    color: var(--eggnog);
+    font-family: "Courier New", Courier, monospace;
+    overflow-x: hidden;
+  }
+
+  body.crt::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 999;
+    background: repeating-linear-gradient(transparent 0 3px, rgba(0,0,0,0.085) 3px 4px);
+  }
+
+  .page-wrap {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 12px 14px 28px;
+  }
+
+  /* Pure CSS knitted fabric texture */
+  .knit-fabric {
+    background-color: var(--sunburn);
+    background-image:
+      repeating-conic-gradient(
+        from 45deg at 50% 65%,
+        rgba(255,255,255,0.16) 0deg 45deg,
+        transparent 45deg 90deg,
+        rgba(23,13,32,0.22) 90deg 135deg,
+        transparent 135deg 180deg
+      ),
+      repeating-linear-gradient(0deg, transparent 0 10px, rgba(23,13,32,0.20) 10px 12px);
+    background-size: 10px 12px, 100% 12px;
+    image-rendering: pixelated;
+  }
+
+  /* Alternating Fair Isle stripe */
+  .fair-isle-band {
+    height: 22px;
+    background-color: var(--dialup);
+    background-image:
+      repeating-linear-gradient(90deg,
+        var(--holly) 0 6px, transparent 6px 12px,
+        var(--mustard) 12px 18px, transparent 18px 24px,
+        var(--lipstick) 24px 30px, transparent 30px 36px
+      );
+    border-top: 3px solid var(--soot);
+    border-bottom: 3px solid var(--soot);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-size: 13px;
+    letter-spacing: 6px;
+    color: var(--eggnog);
+    text-shadow: 1px 1px 0 var(--soot);
+    white-space: nowrap;
+  }
+
+  /* Top Win98 chrome strip */
+  .win98-bar {
+    background: var(--gray-face);
+    border: 3px solid var(--gray-hi);
+    border-right-color: var(--gray-dk);
+    border-bottom-color: var(--gray-dk);
+    padding: 4px 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+    box-shadow: 4px 4px 0 var(--soot);
+  }
+
+  .win98-title-chip {
+    background: linear-gradient(90deg, #000080, #540078 58%, #C40024);
+    color: #fff;
+    font-weight: bold;
+    font-size: 13px;
+    padding: 4px 10px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .win98-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    color: var(--soot);
+    font-size: 12px;
+    font-weight: bold;
+  }
+
+  .win-btn {
+    background: var(--gray-face);
+    color: var(--soot);
+    border: 2px solid var(--gray-hi);
+    border-right-color: var(--gray-dk);
+    border-bottom-color: var(--gray-dk);
+    padding: 4px 9px;
+    font-family: "Courier New", Courier, monospace;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .win-btn:active {
+    border: 2px solid var(--gray-dk);
+    border-right-color: var(--gray-hi);
+    border-bottom-color: var(--gray-hi);
+    transform: translate(1px, 1px);
+  }
+  .win-btn.active-sound {
+    background: var(--holly);
+    color: var(--soot);
+  }
+
+  .motion-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #fff;
+    border: 2px inset var(--gray-sh);
+    padding: 3px 8px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* Hero Banner */
+  .hero {
+    border: 4px ridge var(--mustard);
+    box-shadow: 7px 7px 0 var(--soot);
+    margin-bottom: 12px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-inner {
+    padding: 18px 18px 14px;
+    text-align: center;
+    position: relative;
+  }
+
+  .wordart-title {
+    margin: 2px auto 6px;
+    font-family: Impact, "Arial Black", "Trebuchet MS", sans-serif;
+    font-style: italic;
+    font-weight: 900;
+    font-size: clamp(38px, 7.6vw, 84px);
+    line-height: 0.96;
+    color: var(--mustard);
+    -webkit-text-stroke: 2px var(--soot);
+    text-shadow:
+      3px 3px 0 var(--lipstick),
+      6px 6px 0 var(--cyan),
+      9px 9px 0 var(--dialup),
+      12px 12px 0 var(--soot);
+    transform: rotate(-2.4deg);
+    letter-spacing: 1px;
+    animation: slamIn 0.7s cubic-bezier(0.2, 1.35, 0.35, 1) both;
+  }
+
+  @keyframes slamIn {
+    0% { transform: scale(1.22) rotate(-7deg); opacity: 0; }
+    100% { transform: scale(1) rotate(-2.4deg); opacity: 1; }
+  }
+
+  .subtitle {
+    margin: 8px auto 0;
+    display: inline-block;
+    background: var(--soot);
+    color: var(--cyan);
+    border: 2px dashed var(--holly);
+    padding: 4px 12px;
+    font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 0.4px;
+  }
+
+  .new-sticker {
+    display: inline-block;
+    margin-left: 8px;
+    background: var(--mustard);
+    color: var(--sunburn);
+    border: 3px solid var(--soot);
+    border-radius: 50% / 38%;
+    padding: 4px 11px;
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: 12px;
+    letter-spacing: 0.5px;
+    transform: rotate(7deg);
+    box-shadow: 3px 3px 0 var(--soot);
+    animation: stickerBlink 1.8s ease-in-out infinite;
+  }
+
+  @keyframes stickerBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.48; }
+  }
+
+  /* Marquee bar */
+  .marquee-wrap {
+    background: var(--soot);
+    border-top: 3px solid var(--lipstick);
+    border-bottom: 3px solid var(--holly);
+    color: var(--mustard);
+    overflow: hidden;
+    white-space: nowrap;
+    padding: 5px 0;
+    font-weight: bold;
+    font-size: 13px;
+    letter-spacing: 1px;
+  }
+
+  .marquee-track {
+    display: inline-block;
+    padding-left: 100%;
+    animation: scrollMarquee 22s linear infinite;
+  }
+
+  @keyframes scrollMarquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* Main 2-column grid */
+  .main-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    gap: 14px;
+    margin-top: 12px;
+  }
+
+  @media (max-width: 820px) {
+    .main-grid { grid-template-columns: 1fr; }
+    .wordart-title { transform: rotate(-1.5deg); }
+  }
+
+  .win-panel {
+    background: var(--dialup);
+    border: 4px outset var(--gray-face);
+    box-shadow: 6px 6px 0 var(--soot);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .win-panel-header {
+    background: linear-gradient(90deg, var(--soot), var(--sunburn) 62%, var(--dialup));
+    color: var(--mustard);
+    padding: 5px 10px;
+    font-weight: bold;
+    font-size: 13px;
+    border-bottom: 3px solid var(--soot);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .win-panel-body {
+    padding: 12px;
+    flex: 1;
+  }
+
+  /* Grandma dialogue */
+  .grandma-box {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--soot);
+    border: 3px solid var(--holly);
+    padding: 8px 10px;
+    margin-bottom: 10px;
+  }
+
+  .grandma-sprite {
+    flex: 0 0 auto;
+    background: #240c36;
+    border: 2px solid var(--lipstick);
+    color: var(--eggnog);
+    font-family: "Courier New", monospace;
+    font-size: 12px;
+    line-height: 1.2;
+    padding: 5px 8px;
+    text-align: center;
+    white-space: pre;
+    min-width: 84px;
+  }
+
+  .grandma-speech {
+    font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+    font-size: 13.5px;
+    color: var(--eggnog);
+    line-height: 1.35;
+  }
+
+  .overclock-badge {
+    display: none;
+    margin-top: 4px;
+    background: var(--mustard);
+    color: var(--soot);
+    border: 2px solid var(--cyan);
+    padding: 2px 7px;
+    font-family: Impact, sans-serif;
+    font-size: 11px;
+    letter-spacing: 0.8px;
+  }
+  body.overclocked .overclock-badge {
+    display: inline-block;
+  }
+  body.overclocked .grandma-sprite {
+    border-color: var(--mustard);
+    box-shadow: 0 0 12px var(--mustard);
+  }
+
+  /* Sweater stage */
+  .sweater-stage {
+    background:
+      radial-gradient(circle at 50% 42%, #3a0055 0%, #170d20 75%);
+    border: 4px inset var(--gray-sh);
+    min-height: 310px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    padding: 10px;
+    overflow: hidden;
+  }
+
+  .sweater-stage svg {
+    width: 100%;
+    max-width: 360px;
+    height: auto;
+    display: block;
+    filter: drop-shadow(0 6px 0 rgba(0,0,0,0.45));
+  }
+
+  .swing-hanger {
+    transform-origin: 50% 6%;
+    animation: hangerSwing 2.8s ease-in-out infinite;
+  }
+  @keyframes hangerSwing {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(4deg); }
+  }
+
+  .knit-reveal-row {
+    opacity: 0;
+    animation: rowKnit 0.14s steps(1) forwards;
+  }
+  @keyframes rowKnit {
+    to { opacity: 1; }
+  }
+
+  .stage-caption {
+    margin-top: 6px;
+    font-size: 12px;
+    font-weight: bold;
+    color: var(--cyan);
+    background: rgba(23,13,32,0.9);
+    border: 1px solid var(--lipstick);
+    padding: 3px 9px;
+    text-align: center;
+  }
+
+  /* Controls Panel */
+  .control-box {
+    background: var(--soot);
+    border: 3px solid var(--mustard);
+    padding: 12px;
+    margin-bottom: 10px;
+  }
+
+  .control-label {
+    display: block;
+    color: var(--mustard);
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: 15px;
+    letter-spacing: 0.7px;
+    margin-bottom: 7px;
+  }
+
+  .host-select {
+    width: 100%;
+    background: #fff;
+    color: var(--soot);
+    border: 3px inset var(--gray-sh);
+    padding: 8px 10px;
+    font-family: "Courier New", monospace;
+    font-size: 16px;
+    font-weight: bold;
+    margin-bottom: 10px;
+  }
+
+  .btn-knit {
+    width: 100%;
+    background: var(--mustard);
+    color: var(--soot);
+    border: 4px outset #fff799;
+    box-shadow: 4px 4px 0 #000;
+    padding: 12px 14px;
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    cursor: pointer;
+    text-transform: uppercase;
+    animation: btnPulse 2.2s ease-in-out infinite;
+  }
+  .btn-knit:hover:not(:disabled) {
+    background: var(--holly);
+  }
+  .btn-knit:active:not(:disabled) {
+    border-style: inset;
+    transform: translate(2px, 2px);
+    box-shadow: 2px 2px 0 #000;
+  }
+  .btn-knit:disabled {
+    background: var(--gray-face);
+    color: var(--gray-dk);
+    cursor: wait;
+    animation: none;
+  }
+
+  @keyframes btnPulse {
+    0%, 100% { box-shadow: 4px 4px 0 #000, 0 0 0 0 rgba(255,234,0,0.45); }
+    50% { box-shadow: 4px 4px 0 #000, 0 0 14px 3px rgba(0,255,102,0.7); }
+  }
+
+  .sub-hint {
+    margin: 7px 0 0;
+    font-size: 12px;
+    color: var(--eggnog);
+    text-align: center;
+  }
+
+  /* Verdict Stamp & Roast */
+  .verdict-card {
+    background: var(--soot);
+    border: 3px solid var(--cyan);
+    padding: 11px;
+    margin-bottom: 10px;
+  }
+
+  .verdict-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+
+  .verdict-stamp {
+    display: inline-block;
+    padding: 4px 12px;
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: 24px;
+    letter-spacing: 1.5px;
+    border: 3px solid var(--soot);
+    box-shadow: 3px 3px 0 #000;
+    transform: rotate(-2deg);
+  }
+  .stamp-idle { background: var(--gray-face); color: var(--soot); }
+  .stamp-nice { background: var(--holly); color: var(--soot); }
+  .stamp-naughty { background: var(--sunburn); color: var(--mustard); }
+  .stamp-unrated { background: #8c8c9e; color: #fff; }
+  .stamp-knitting { background: var(--cyan); color: var(--soot); }
+
+  .roast-text {
+    margin: 6px 0 8px;
+    color: var(--eggnog);
+    font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+    font-size: 15px;
+    line-height: 1.38;
+  }
+
+  .action-row {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  @media (max-width: 520px) {
+    .action-row { grid-template-columns: 1fr; }
+  }
+
+  .btn-floppy {
+    background: var(--cyan);
+    color: var(--soot);
+    border: 3px outset #b5ffff;
+    box-shadow: 3px 3px 0 #000;
+    padding: 8px 10px;
+    font-family: "Courier New", monospace;
+    font-size: 12.5px;
+    font-weight: bold;
+    cursor: pointer;
+  }
+  .btn-floppy:disabled {
+    background: var(--gray-sh);
+    color: #2b2b2b;
+    cursor: not-allowed;
+  }
+
+  .btn-unravel {
+    background: #d90429;
+    color: var(--mustard);
+    border: 3px outset #ff6680;
+    box-shadow: 3px 3px 0 #000;
+    padding: 8px 10px;
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.7px;
+    cursor: pointer;
+  }
+
+  .receipt-note {
+    margin: 6px 0 0;
+    padding: 6px 8px;
+    background: #231331;
+    border-left: 3px solid var(--lipstick);
+    font-size: 11px;
+    line-height: 1.35;
+    color: #e9d9a4;
+  }
+
+  /* Telemetry mini cards */
+  .telemetry-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 760px) {
+    .telemetry-grid { grid-template-columns: 1fr; }
+  }
+
+  .mini-box {
+    background: var(--soot);
+    border: 3px ridge var(--holly);
+    padding: 10px 12px;
+    box-shadow: 5px 5px 0 rgba(0,0,0,0.65);
+  }
+  .mini-box.weather {
+    border-color: var(--cyan);
+  }
+  .mini-title {
+    margin: 0 0 8px;
+    font-family: Impact, "Arial Black", sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.8px;
+    color: var(--mustard);
+    border-bottom: 1px dashed var(--lipstick);
+    padding-bottom: 4px;
+  }
+
+  .kv-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .kv-table td {
+    padding: 3px 0;
+    vertical-align: top;
+    border-bottom: 1px dotted #352147;
+  }
+  .kv-table td:first-child {
+    color: var(--cyan);
+    width: 44%;
+    padding-right: 8px;
+  }
+  .kv-table td:last-child {
+    color: var(--eggnog);
+    word-break: break-word;
+    font-weight: bold;
+  }
+
+  .seed-swatches {
+    display: flex;
+    gap: 4px;
+    margin-top: 6px;
+    align-items: center;
+  }
+  .seed-chip {
+    width: 18px;
+    height: 12px;
+    border: 1px solid #fff;
+    opacity: 0.35;
+  }
+  .seed-chip.active {
+    opacity: 1;
+    transform: scale(1.25);
+    border-color: var(--mustard);
+    box-shadow: 0 0 6px var(--mustard);
+  }
+
+  /* Clothesline & Counter */
+  .clothesline-panel {
+    margin-top: 14px;
+    background: var(--soot);
+    border: 4px outset var(--mustard);
+    box-shadow: 6px 6px 0 #000;
+    padding: 12px;
+  }
+
+  .counter-wrap {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #000;
+    border: 3px inset var(--gray-sh);
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+
+  .seven-seg {
+    font-family: "Courier New", monospace;
+    font-size: clamp(20px, 3vw, 28px);
+    font-weight: bold;
+    letter-spacing: 3px;
+    color: var(--holly);
+    text-shadow: 0 0 10px rgba(0,255,102,0.75);
+    background: #04190c;
+    border: 2px solid #0e4f27;
+    padding: 2px 10px;
+  }
+
+  .counter-label {
+    font-size: 12px;
+    color: var(--holly);
+    font-weight: bold;
+    letter-spacing: 0.5px;
+  }
+
+  .drawer-full-badge {
+    display: none;
+    background: var(--sunburn);
+    color: var(--mustard);
+    border: 2px solid var(--mustard);
+    padding: 3px 8px;
+    font-size: 11px;
+    font-weight: bold;
+  }
+  .drawer-full-badge.show { display: inline-block; }
+
+  .clothesline-scroll {
+    position: relative;
+    overflow-x: auto;
+    padding: 14px 6px 8px;
+    background:
+      linear-gradient(180deg, #27003b 0%, #120919 100%);
+    border: 2px solid var(--dialup);
+    min-height: 118px;
+  }
+
+  .clothesline-rope {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 22px;
+    height: 3px;
+    background: #c9a66b;
+    box-shadow: 0 1px 0 #000;
+    min-width: 100%;
+  }
+
+  .clothesline-row {
+    position: relative;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    z-index: 1;
+    padding-top: 2px;
+  }
+
+  .mini-garment {
+    flex: 0 0 106px;
+    background: rgba(23,13,32,0.92);
+    border: 2px solid var(--gray-sh);
+    padding: 4px 4px 6px;
+    text-align: center;
+    cursor: pointer;
+    color: var(--eggnog);
+    font-family: "Courier New", monospace;
+    font-size: 10px;
+  }
+  .mini-garment:hover { border-color: var(--mustard); }
+  .mini-garment.nice { border-top: 4px solid var(--holly); }
+  .mini-garment.naughty { border-top: 4px solid var(--sunburn); }
+  .mini-garment .pin {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    background: #c9a66b;
+    border: 1px solid var(--soot);
+    margin-bottom: 2px;
+  }
+  .mini-garment .m-host {
+    font-weight: bold;
+    color: var(--cyan);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mini-garment .m-verdict {
+    font-weight: bold;
+  }
+  .mini-garment.nice .m-verdict { color: var(--holly); }
+  .mini-garment.naughty .m-verdict { color: #ff6b81; }
+
+  .empty-line {
+    color: var(--eggnog);
+    font-size: 12px;
+    padding: 20px 10px;
+  }
+
+  /* Transparency drawer */
+  .magic-drawer {
+    margin-top: 14px;
+    background: var(--soot);
+    border: 3px dashed var(--cyan);
+    box-shadow: 5px 5px 0 #000;
+  }
+  .magic-drawer summary {
+    cursor: pointer;
+    padding: 10px 12px;
+    font-family: "Courier New", monospace;
+    font-weight: bold;
+    color: var(--cyan);
+    font-size: 13px;
+    background: #230f33;
+    user-select: none;
+  }
+  .magic-body {
+    padding: 12px;
+    font-size: 12.5px;
+    line-height: 1.45;
+    color: var(--eggnog);
+    border-top: 2px solid var(--dialup);
+  }
+  .magic-pre {
+    background: #0b0610;
+    border: 2px inset var(--gray-sh);
+    color: var(--holly);
+    padding: 10px;
+    overflow-x: auto;
+    font-size: 11.5px;
+    line-height: 1.38;
+    margin: 8px 0 0;
+  }
+
+  /* Footer */
+  .site-footer {
+    margin-top: 16px;
+    text-align: center;
+    padding: 10px;
+    background: rgba(23,13,32,0.88);
+    border: 2px solid var(--lipstick);
+    font-size: 11px;
+    color: var(--eggnog);
+  }
+  .micro-comic {
+    margin-top: 6px;
+    font-family: "Comic Sans MS", "Chalkboard SE", cursive, sans-serif;
+    font-size: 10px;
+    color: var(--mustard);
+    opacity: 0.9;
+  }
+
+  /* Reduce Motion overrides */
+  body.reduce-motion *,
+  body.reduce-motion *::before,
+  body.reduce-motion *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  body.reduce-motion .marquee-track {
+    padding-left: 10px;
+    transform: none;
+  }
+  body.reduce-motion .knit-reveal-row {
+    opacity: 1 !important;
+  }
+  body.reduce-motion.crt::after {
+    display: none;
+  }
+</style>
+</head>
+<body class="crt">
+<div class="page-wrap">
+
+  <!-- Windows 98 Top Chrome Bar -->
+  <header class="win98-bar">
+    <div class="win98-title-chip">
+      <span>♥</span>
+      <span>KNIT-MAS 97™ — Fly.io Hack-mas 2026</span>
+    </div>
+    <div class="win98-controls">
+      <button type="button" id="soundToggleBtn" class="win-btn" aria-pressed="false">
+        <span id="soundIcon">🔇</span>
+        <span id="soundText">SOUND OFF</span>
+      </button>
+      <label class="motion-label">
+        <input type="checkbox" id="reduceMotionToggle">
+        <span>REDUCE MOTION</span>
+      </label>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero knit-fabric">
+    <div class="fair-isle-band" aria-hidden="true">❄ ◆ ❄ ◆ ❄ ◆ ❄ ◆ ❄ ◆ ❄ ◆ ❄ ◆ ❄ ◆ ❄ ◆ ❄ ◆ ❄</div>
+    <div class="hero-inner">
+      <h1 class="wordart-title">KNIT-MAS 97™</h1>
+      <div class="subtitle">
+        WORLD WIDE WEB'S PREMIER SEASONAL TLS BOUTIQUE
+        <span class="new-sticker">NEW!!! ACTUAL CRYPTO!!!</span>
+      </div>
+    </div>
+    <div class="marquee-wrap" aria-live="off">
+      <div class="marquee-track">*** BREAKING NEWS *** SANTA HAS MIGRATED TO HYBRID KEY EXCHANGE *** ZERO EXTERNAL CDNS *** ONE REAL TLS HANDSHAKE, ZERO FASHION SENSE *** POWERED BY FLY.IO SPRITES CONNECTORS ***</div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="main-grid">
+    <!-- Left: GRANDMA.EXE + Live Sweater -->
+    <section class="win-panel" aria-label="Grandma's Knitting Stage">
+      <div class="win-panel-header">
+        <span>GRANDMA.EXE — LIVE SWEATER PREVIEW</span>
+        <span>[_] [□] [X]</span>
+      </div>
+      <div class="win-panel-body">
+        <div class="grandma-box">
+          <div class="grandma-sprite" id="grandmaFace">(• ε •)
+ /|🧶|\
+  /  \</div>
+          <div class="grandma-speech">
+            <div id="grandmaDialogue">“I've seen your handshake, dear. We need to talk.”</div>
+            <div class="overclock-badge" id="overclockBadge">★ 128-BIT CHRISTMAS SPIRIT — GRANDMA OVERCLOCKED ★</div>
+          </div>
+        </div>
+
+        <div class="sweater-stage" id="sweaterStage">
+          <svg id="sweaterSvg" viewBox="0 0 400 320" width="400" height="320" role="img" aria-label="Knitted TLS Sweater Preview"></svg>
+          <div class="stage-caption" id="stageCaption">Pick a domain &amp; click KNIT MY VERDICT!!!</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Selector, Action & Roast -->
+    <section class="win-panel" aria-label="Inspection Controls">
+      <div class="win-panel-header">
+        <span>NORTH POLE CRYPTOGRAPHY DEPT.</span>
+        <span>TLS 1.3?</span>
+      </div>
+      <div class="win-panel-body">
+        <div class="control-box">
+          <label class="control-label" for="hostSelect">SELECT YOUR VICTIM:</label>
+          <select id="hostSelect" class="host-select">
+            <option value="cloudflare.com">cloudflare.com</option>
+            <option value="github.com">github.com</option>
+            <option value="stellar.org">stellar.org</option>
+            <option value="fly.io">fly.io</option>
+            <option value="r7ai.xyz">r7ai.xyz</option>
+          </select>
+          <button type="button" id="knitBtn" class="btn-knit">[ KNIT MY VERDICT!!! ]</button>
+          <p class="sub-hint">One real TLS handshake via Sprites Connector. Zero fashion sense.</p>
+        </div>
+
+        <div class="verdict-card">
+          <div class="verdict-header">
+            <span class="verdict-stamp stamp-idle" id="verdictStamp">WAITING</span>
+            <span id="verdictHost" style="color:var(--cyan);font-weight:bold;font-size:13px;">—</span>
+          </div>
+          <p class="roast-text" id="roastText">No sweater knitted yet. No automatic probes run on load — you pull the yarn.</p>
+          <div class="action-row">
+            <button type="button" id="saveSvgBtn" class="btn-floppy" disabled>💾 SAVE TO MY 3½" FLOPPY</button>
+            <button type="button" id="unravelBtn" class="btn-unravel">UNRAVEL YARN!!!</button>
+          </div>
+          <p class="receipt-note">This verdict describes one observed TLS handshake from our probe. Classical key exchange does not mean a site is broken. Hybrid key exchange does not guarantee complete quantum security. Results can vary by client, location and server configuration.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Live Telemetry -->
+  <section class="telemetry-grid">
+    <div class="mini-box">
+      <h2 class="mini-title">LIVE TLS RECEIPT</h2>
+      <table class="kv-table">
+        <tr><td>Domain</td><td id="recHost">—</td></tr>
+        <tr><td>Negotiated Group</td><td id="recGroup">—</td></tr>
+        <tr><td>Protocol / Cipher</td><td id="recProto">—</td></tr>
+        <tr><td>Observed (UTC)</td><td id="recTime">—</td></tr>
+        <tr><td>Probe Status</td><td id="recStatus">Awaiting inspection</td></tr>
+      </table>
+    </div>
+    <div class="mini-box weather">
+      <h2 class="mini-title">NORTH POLE LEDGER WEATHER STATION</h2>
+      <table class="kv-table">
+        <tr><td>Network</td><td id="wxNet">—</td></tr>
+        <tr><td>Ledger Sequence</td><td id="wxSeq">LEDGER WEATHER UNAVAILABLE</td></tr>
+        <tr><td>Fair Isle Seed</td><td id="wxSeed">—</td></tr>
+        <tr><td>Synced (UTC)</td><td id="wxTime">—</td></tr>
+      </table>
+      <div class="seed-swatches" id="seedSwatches" aria-label="Fair Isle seed indicator"></div>
+    </div>
+  </section>
+
+  <!-- Clothesline Gallery & Honest Counter -->
+  <section class="clothesline-panel" aria-label="Grandma's Clothesline Gallery">
+    <div class="counter-wrap">
+      <div>
+        <div class="seven-seg" id="drawerCounter">000000</div>
+      </div>
+      <div style="flex:1;min-width:190px;">
+        <div class="counter-label">SWEATERS CURRENTLY IN GRANDMA'S DRAWER</div>
+        <div style="font-size:11px;color:var(--eggnog);">Real completed NICE/NAUGHTY verdicts retained on Sprite NVMe (FIFO cap 97 · zero IPs stored).</div>
+      </div>
+      <span class="drawer-full-badge" id="drawerFullBadge">DRAWER FULL — OLDEST SWEATER DONATED</span>
+    </div>
+
+    <div class="clothesline-scroll">
+      <div class="clothesline-rope" id="clotheslineRope"></div>
+      <div class="clothesline-row" id="clotheslineRow">
+        <div class="empty-line">Loading Grandma's clothesline…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Judge Transparency Drawer -->
+  <details class="magic-drawer" id="magicDrawer">
+    <summary>[ VIEW SOURCE OF CHRISTMAS MAGIC ]</summary>
+    <div class="magic-body">
+      <p>This sweater was knitted from a live TLS observation obtained through a <strong>Fly.io Sprites Connector</strong> (<code>flint-canary-audit</code>). The Sprite calls an internal gateway without holding upstream credentials and sends zero <code>Authorization</code> headers. The Connector injects the authentication boundary outside this VM. Our local NVMe drawer keeps only the latest 97 completed verdicts (no client IPs). Stellar Testnet supplies decorative Fair Isle pattern inspiration only — verdicts are not written on-chain.</p>
+      <pre class="magic-pre" id="evidenceJson">Run a live inspection to inspect the sanitized probe evidence.</pre>
+    </div>
+  </details>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div>BEST VIEWED IN NETSCAPE 4.0 • POWERED BY FLY.IO SPRITES • MIT LICENSE</div>
+    <div class="micro-comic">This website is best viewed at 800×600, with 16 million colors and absolutely no taste.</div>
+    <div style="margin-top:4px;font-size:10px;color:var(--cyan);opacity:0.85;">Hint: ↑ ↑ ↓ ↓ ← → ← → B A</div>
+  </footer>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const DRAWER_CAPACITY = 97;
+  const GRID_W = 40;
+  const GRID_H = 32;
+
+  // Palette themes driven by ledgerSequence % 8
+  const SEED_PALETTES = [
+    { name: 'Holly Pop', base: '#C40024', band: '#540078', accent: '#00FF66', trim: '#FFEA00', spark: '#00FFFF' },
+    { name: 'Dial-Up Berry', base: '#A80038', band: '#006B5E', accent: '#FF39B8', trim: '#FFF3B0', spark: '#FFEA00' },
+    { name: 'Eggnog Hazard', base: '#8B0029', band: '#004E89', accent: '#FFEA00', trim: '#00FF66', spark: '#FF39B8' },
+    { name: 'Radioactive Pine', base: '#0E5C2E', band: '#C40024', accent: '#FFEA00', trim: '#00FFFF', spark: '#FF39B8' },
+    { name: 'GeoCities Plum', base: '#540078', band: '#C40024', accent: '#00FFFF', trim: '#FFEA00', spark: '#00FF66' },
+    { name: 'Candy Riot', base: '#B5001E', band: '#170D20', accent: '#FF39B8', trim: '#00FF66', spark: '#FFEA00' },
+    { name: 'Frozen Modem', base: '#123C69', band: '#C40024', accent: '#00FFFF', trim: '#FFEA00', spark: '#00FF66' },
+    { name: 'Santa Sunburn', base: '#C40024', band: '#1E5128', accent: '#FFF3B0', trim: '#FFEA00', spark: '#FF39B8' },
+  ];
+
+  // State
+  let currentResult = null;
+  let soundEnabled = false;
+  let audioCtx = null;
+  let overclocked = false;
+  let reduceMotion = false;
+  let isUnraveled = false;
+  let isBusy = false;
+
+  // DOM refs
+  const elSoundBtn = document.getElementById('soundToggleBtn');
+  const elSoundIcon = document.getElementById('soundIcon');
+  const elSoundText = document.getElementById('soundText');
+  const elMotionToggle = document.getElementById('reduceMotionToggle');
+  const elGrandmaFace = document.getElementById('grandmaFace');
+  const elGrandmaDialogue = document.getElementById('grandmaDialogue');
+  const elSweaterSvg = document.getElementById('sweaterSvg');
+  const elStageCaption = document.getElementById('stageCaption');
+  const elHostSelect = document.getElementById('hostSelect');
+  const elKnitBtn = document.getElementById('knitBtn');
+  const elVerdictStamp = document.getElementById('verdictStamp');
+  const elVerdictHost = document.getElementById('verdictHost');
+  const elRoastText = document.getElementById('roastText');
+  const elSaveSvgBtn = document.getElementById('saveSvgBtn');
+  const elUnravelBtn = document.getElementById('unravelBtn');
+  const elRecHost = document.getElementById('recHost');
+  const elRecGroup = document.getElementById('recGroup');
+  const elRecProto = document.getElementById('recProto');
+  const elRecTime = document.getElementById('recTime');
+  const elRecStatus = document.getElementById('recStatus');
+  const elWxNet = document.getElementById('wxNet');
+  const elWxSeq = document.getElementById('wxSeq');
+  const elWxSeed = document.getElementById('wxSeed');
+  const elWxTime = document.getElementById('wxTime');
+  const elSeedSwatches = document.getElementById('seedSwatches');
+  const elDrawerCounter = document.getElementById('drawerCounter');
+  const elDrawerFullBadge = document.getElementById('drawerFullBadge');
+  const elClotheslineRow = document.getElementById('clotheslineRow');
+  const elClotheslineRope = document.getElementById('clotheslineRope');
+  const elEvidenceJson = document.getElementById('evidenceJson');
+
+  // Safe XML escaping for standalone SVG export
+  function xmlEsc(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function formatCounter(num) {
+    const clamped = Math.max(0, Math.min(999999, Number(num) || 0));
+    return String(clamped).padStart(6, '0');
+  }
+
+  function safeTimestampLabel(result) {
+    if (result.probedAt) return { label: 'OBSERVED', value: result.probedAt };
+    return { label: 'RETRIEVED', value: result.retrievedAt || new Date().toISOString() };
+  }
+
+  // Render Fair Isle seed swatches
+  function renderSeedSwatches(activeSeed) {
+    elSeedSwatches.textContent = '';
+    SEED_PALETTES.forEach((p, idx) => {
+      const chip = document.createElement('span');
+      chip.className = 'seed-chip' + (activeSeed === idx ? ' active' : '');
+      chip.style.backgroundColor = p.accent;
+      chip.title = 'Seed ' + idx + ': ' + p.name;
+      elSeedSwatches.appendChild(chip);
+    });
+  }
+
+  // Build shared 40x32 sweater cell matrix
+  function buildSweaterCells(mode, seed, isOverclocked) {
+    const pal = SEED_PALETTES[((seed || 0) % 8 + 8) % 8];
+    const rows = [];
+
+    // Moth hole coordinates for NAUGHTY
+    const mothHoles = new Set([
+      '14,13', '15,13', '14,14',
+      '26,18', '27,18', '26,19', '27,19',
+      '13,22', '12,22',
+      '29,9', '30,9',
+    ]);
+
+    for (let y = 0; y < GRID_H; y += 1) {
+      const row = [];
+      for (let x = 0; x < GRID_W; x += 1) {
+        let filled = false;
+
+        // Collar cuff (y: 2..4)
+        if (y >= 2 && y <= 4 && x >= 14 && x <= 25) filled = true;
+        // Upper yoke & shoulders (y: 5..9)
+        else if (y >= 5 && y <= 9 && x >= 10 - (y - 5) && x <= 29 + (y - 5)) filled = true;
+        // Sleeves + torso (y: 10..15)
+        else if (y >= 10 && y <= 15) {
+          const leftArmEnd = 10;
+          const rightArmStart = 29;
+          const droop = mode === 'NAUGHTY' && x > 30 && y >= 13 ? 1 : 0;
+          const armL = x >= 2 + (y - 10 > 2 ? 1 : 0) && x <= leftArmEnd;
+          const armR = x >= rightArmStart && x <= 37 - (y - 10 > 2 ? 1 : 0);
+          const torso = x >= 10 && x <= 29;
+          if (armL || armR || torso || (droop && y === 15 && x >= 31 && x <= 36)) filled = true;
+        }
+        // Crooked extra sleeve tip for NAUGHTY
+        else if (mode === 'NAUGHTY' && y === 16 && x >= 32 && x <= 36) filled = true;
+        // Lower torso (y: 16..26)
+        else if (y >= 16 && y <= 26 && x >= 10 && x <= 29) filled = true;
+        // Ribbed hem (y: 27..29)
+        else if (y >= 27 && y <= 29 && x >= 10 && x <= 29) filled = true;
+
+        if (!filled) {
+          row.push(null);
+          continue;
+        }
+
+        // NAUGHTY moth holes
+        if (mode === 'NAUGHTY' && mothHoles.has(x + ',' + y)) {
+          row.push(null);
+          continue;
+        }
+
+        let color = pal.base;
+
+        if (mode === 'UNRATED' || mode === 'KNITTING') {
+          const stripe = (y + x) % 4 === 0;
+          color = stripe ? '#9a9aa6' : '#6f6f7b';
+          if (y <= 4 || y >= 27) color = '#4d4d58';
+          // Tangled yarn / question mark motif
+          if (mode === 'UNRATED' && (
+            (y === 12 && x >= 18 && x <= 21) ||
+            (y === 13 && (x === 17 || x === 22)) ||
+            (y === 14 && x === 22) ||
+            (y === 15 && x === 21) ||
+            (y === 16 && x === 20) ||
+            (y === 17 && x === 19) ||
+            (y === 19 && x === 19)
+          )) {
+            color = '#FFEA00';
+          }
+          row.push(color);
+          continue;
+        }
+
+        if (mode === 'NAUGHTY') {
+          color = (y % 2 === 0) ? '#7a0f22' : '#63091a';
+          // Ribbed sad cuffs/hem
+          if (y <= 4 || y >= 27 || (y >= 14 && (x <= 5 || x >= 34))) {
+            color = (x % 2 === 0) ? '#3c3c46' : '#555562';
+          }
+          // Zigzag Fair Isle chest band
+          if (y >= 8 && y <= 11) {
+            color = ((x + y) % 4 === 0) ? '#888894' : ((x - y + 40) % 4 === 0 ? '#d9a441' : '#3a1a24');
+          }
+          // Embroidered lump of coal in center (y: 16..22, x: 16..23)
+          if (y >= 16 && y <= 22 && x >= 16 && x <= 23) {
+            const dist = Math.abs(x - 19.5) * 0.9 + Math.abs(y - 19);
+            if (dist < 4.2) {
+              color = (x === 18 && y === 17) || (x === 19 && y === 17) ? '#6e6e7a' : '#170D20';
+            }
+          }
+          row.push(color);
+          continue;
+        }
+
+        // NICE sweater — luxurious gold collar, snowflakes, candy cane, sequins!
+        if (y <= 4 || y >= 27) {
+          color = (x % 2 === 0) ? '#FFEA00' : pal.accent;
+        } else if (y === 5 || y === 26) {
+          color = '#FFEA00';
+        } else if (y >= 8 && y <= 12) {
+          // Fair Isle band seeded by ledgerSequence % 8
+          const mod = ((x + seed) % 6 + 6) % 6;
+          if (y === 8 || y === 12) color = pal.trim;
+          else if (y === 10 && (mod === 0 || mod === 3)) color = '#FFFFFF';
+          else if ((y === 9 || y === 11) && mod === 1) color = pal.accent;
+          else if (y === 10 && mod === 2) color = pal.spark;
+          else color = pal.band;
+        } else if (y >= 15 && y <= 23) {
+          // Giant deluxe snowflake in center + flanking sequins
+          const dx = Math.abs(x - 19.5);
+          const dy = Math.abs(y - 19);
+          if (dx < 0.8 || dy < 0.8 || Math.abs(dx - dy) < 0.9) {
+            color = (dx < 1.2 && dy < 1.2) ? '#FFEA00' : '#FFFFFF';
+          } else if (y === 19 && (x === 12 || x === 27)) {
+            color = '#FFEA00';
+          } else if ((y === 16 || y === 22) && (x === 13 || x === 26)) {
+            color = pal.spark;
+          } else if ((x + y * 3 + seed) % 7 === 0) {
+            // Ceremonial sequins
+            color = (x % 2 === 0) ? '#FFEA00' : pal.accent;
+          }
+          // Konami Overclocked extra reindeer dots
+          if (isOverclocked && ((y === 14 && (x === 12 || x === 14 || x === 25 || x === 27)) || (y === 24 && (x === 12 || x === 14 || x === 25 || x === 27)))) {
+            color = '#00FFFF';
+          }
+        } else if (x <= 8 || x >= 31) {
+          // Sleeve Fair Isle stripes
+          if (y === 11 || y === 13) color = pal.accent;
+          else if (y === 12 && x % 2 === 0) color = '#FFEA00';
+        }
+        row.push(color);
+      }
+      rows.push(row);
+    }
+    return rows;
+  }
+
+  function svgEl(tag, attrs = {}) {
+    const el = document.createElementNS(SVG_NS, tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      el.setAttribute(k, String(v));
+    }
+    return el;
+  }
+
+  function renderIdleHanger() {
+    elSweaterSvg.textContent = '';
+    const g = svgEl('g', { class: 'swing-hanger' });
+    // Hook
+    g.appendChild(svgEl('path', {
+      d: 'M200 22 C200 10, 222 10, 222 28 C222 38, 200 40, 200 56',
+      fill: 'none', stroke: '#FFEA00', 'stroke-width': 6, 'stroke-linecap': 'round',
+    }));
+    // Wire hanger triangle
+    g.appendChild(svgEl('path', {
+      d: 'M200 56 L78 132 Q68 140 82 146 L318 146 Q332 140 322 132 Z',
+      fill: 'none', stroke: '#C0C0C0', 'stroke-width': 7, 'stroke-linejoin': 'round',
+    }));
+    g.appendChild(svgEl('path', {
+      d: 'M200 56 L78 132 Q68 140 82 146 L318 146 Q332 140 322 132 Z',
+      fill: 'none', stroke: '#FF39B8', 'stroke-width': 2, 'stroke-dasharray': '6 6',
+    }));
+    elSweaterSvg.appendChild(g);
+
+    const t1 = svgEl('text', {
+      x: 200, y: 206, 'text-anchor': 'middle',
+      fill: '#FFF3B0', 'font-family': 'Comic Sans MS, Courier New, monospace',
+      'font-size': 18, 'font-weight': 'bold',
+    });
+    t1.textContent = '(naked hanger — no sweater yet)';
+    elSweaterSvg.appendChild(t1);
+
+    const t2 = svgEl('text', {
+      x: 200, y: 244, 'text-anchor': 'middle',
+      fill: '#00FF66', 'font-family': 'Courier New, monospace',
+      'font-size': 15, 'font-weight': 'bold',
+    });
+    t2.textContent = 'SELECT A DOMAIN & KNIT →';
+    elSweaterSvg.appendChild(t2);
+  }
+
+  function renderUnraveledBall() {
+    elSweaterSvg.textContent = '';
+    elSweaterSvg.appendChild(svgEl('path', {
+      d: 'M40 265 Q100 220 140 250 T210 215 Q260 250 320 230 T370 255',
+      fill: 'none', stroke: '#C40024', 'stroke-width': 6, 'stroke-linecap': 'round',
+    }));
+    elSweaterSvg.appendChild(svgEl('circle', {
+      cx: 200, cy: 158, r: 70, fill: '#C40024', stroke: '#170D20', 'stroke-width': 5,
+    }));
+    const arcs = [
+      'M142 135 Q200 100 258 145',
+      'M138 175 Q205 130 264 175',
+      'M158 205 Q195 100 242 200',
+      'M170 112 Q230 160 175 215',
+      'M155 150 Q210 205 256 125',
+    ];
+    arcs.forEach((d, i) => {
+      elSweaterSvg.appendChild(svgEl('path', {
+        d, fill: 'none', stroke: i % 2 === 0 ? '#FFEA00' : '#00FF66', 'stroke-width': 4, 'stroke-linecap': 'round',
+      }));
+    });
+    const txt = svgEl('text', {
+      x: 200, y: 292, 'text-anchor': 'middle',
+      fill: '#FFF3B0', 'font-family': 'Comic Sans MS, monospace', 'font-size': 15, 'font-weight': 'bold',
+    });
+    txt.textContent = 'UNRAVELED! Local preview cleared.';
+    elSweaterSvg.appendChild(txt);
+  }
+
+  function renderSweaterPreview(mode, seed, animateRows) {
+    elSweaterSvg.textContent = '';
+    const defs = svgEl('defs');
+    const vPath = svgEl('path', {
+      id: 'pv-vst',
+      d: 'M1,1 L5,8 L9,1',
+      fill: 'none',
+      'stroke-width': 2.2,
+      'stroke-linecap': 'round',
+      'stroke-linejoin': 'round',
+    });
+    defs.appendChild(vPath);
+    elSweaterSvg.appendChild(defs);
+
+    // Subtle hanger hook above collar
+    elSweaterSvg.appendChild(svgEl('path', {
+      d: 'M200 14 C200 2, 218 2, 218 14 C218 20, 200 22, 200 26',
+      fill: 'none', stroke: '#FFEA00', 'stroke-width': 4, 'stroke-linecap': 'round',
+    }));
+
+    const rows = buildSweaterCells(mode, seed, overclocked);
+    const cellW = 10;
+    const cellH = 9.5;
+    const offsetY = 12;
+
+    for (let y = 0; y < GRID_H; y += 1) {
+      const rowGroup = svgEl('g');
+      if (animateRows && !reduceMotion) {
+        rowGroup.setAttribute('class', 'knit-reveal-row');
+        rowGroup.setAttribute('style', 'animation-delay:' + (y * 18) + 'ms;');
+      }
+      for (let x = 0; x < GRID_W; x += 1) {
+        const col = rows[y][x];
+        if (!col) continue;
+        rowGroup.appendChild(svgEl('rect', {
+          x: x * cellW, y: y * cellH + offsetY, width: cellW + 0.3, height: cellH + 0.3, fill: col,
+        }));
+        rowGroup.appendChild(svgEl('use', {
+          href: '#pv-vst',
+          x: x * cellW,
+          y: y * cellH + offsetY,
+          stroke: 'rgba(255,255,255,0.22)',
+        }));
+      }
+      elSweaterSvg.appendChild(rowGroup);
+    }
+
+    // NICE golden candy cane + sparkle accents
+    if (mode === 'NICE') {
+      elSweaterSvg.appendChild(svgEl('path', {
+        d: 'M122 170 L122 214 Q122 222 114 222',
+        fill: 'none', stroke: '#FFEA00', 'stroke-width': 6, 'stroke-linecap': 'round',
+      }));
+      elSweaterSvg.appendChild(svgEl('path', {
+        d: 'M122 170 L122 214 Q122 222 114 222',
+        fill: 'none', stroke: '#FFFFFF', 'stroke-width': 2.5, 'stroke-dasharray': '5 5',
+      }));
+      if (overclocked) {
+        const badge = svgEl('text', {
+          x: 200, y: 312, 'text-anchor': 'middle',
+          fill: '#00FFFF', 'font-family': 'Impact, sans-serif', 'font-size': 15, 'letter-spacing': 1,
+        });
+        badge.textContent = '★ 128-BIT CHRISTMAS SPIRIT ★';
+        elSweaterSvg.appendChild(badge);
+      }
+    }
+
+    // NAUGHTY dangling yarn thread
+    if (mode === 'NAUGHTY') {
+      elSweaterSvg.appendChild(svgEl('path', {
+        d: 'M145 142 Q138 175 150 202 T138 258',
+        fill: 'none', stroke: '#FF39B8', 'stroke-width': 3.5, 'stroke-linecap': 'round',
+      }));
+      const coalLbl = svgEl('text', {
+        x: 200, y: 312, 'text-anchor': 'middle',
+        fill: '#FFEA00', 'font-family': 'Courier New, monospace', 'font-size': 13, 'font-weight': 'bold',
+      });
+      coalLbl.textContent = '[ MOTHS & ARTISANAL COAL ]';
+      elSweaterSvg.appendChild(coalLbl);
+    }
+
+    if (mode === 'KNITTING') {
+      const lbl = svgEl('text', {
+        x: 200, y: 312, 'text-anchor': 'middle',
+        fill: '#00FFFF', 'font-family': 'Courier New, monospace', 'font-size': 13, 'font-weight': 'bold',
+      });
+      lbl.textContent = 'CONTACTING NORTH POLE CRYPTOGRAPHY DEPT...';
+      elSweaterSvg.appendChild(lbl);
+    }
+  }
+
+  // Generate standalone 800x960 XML-escaped SVG certificate (zero JS, zero external resources)
+  function buildCertificateSvg(result) {
+    const seed = result.stellarWeather ? result.stellarWeather.patternSeed : 0;
+    const verdict = result.verdict || 'UNRATED';
+    const host = result.host || 'unknown';
+    const tls = result.protocol || 'unavailable';
+    const group = result.selectedGroup || 'none observed';
+    const ts = safeTimestampLabel(result);
+    const rows = buildSweaterCells(verdict, seed, overclocked);
+    const pal = SEED_PALETTES[((seed || 0) % 8 + 8) % 8];
+
+    const verdictBg = verdict === 'NICE' ? '#00FF66' : (verdict === 'NAUGHTY' ? '#C40024' : '#777788');
+    const verdictFg = verdict === 'NICE' ? '#170D20' : '#FFEA00';
+
+    const parts = [];
+    parts.push('<?xml version="1.0" encoding="UTF-8"?>');
+    parts.push('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="960" viewBox="0 0 800 960">');
+    parts.push('<defs>');
+    parts.push('<path id="vs" d="M2,2 L8,13 L14,2" fill="none" stroke="rgba(255,255,255,0.22)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>');
+    parts.push('</defs>');
+    // Background & retro double border
+    parts.push('<rect width="800" height="960" fill="#008080"/>');
+    parts.push('<rect x="20" y="20" width="760" height="920" fill="#170D20" stroke="#FFEA00" stroke-width="8"/>');
+    parts.push('<rect x="34" y="34" width="732" height="892" fill="none" stroke="#FF39B8" stroke-width="4" stroke-dasharray="14 8"/>');
+    // Header ribbon
+    parts.push('<rect x="52" y="54" width="696" height="98" fill="' + xmlEsc(pal.base) + '" stroke="#00FF66" stroke-width="4"/>');
+    parts.push('<text x="400" y="98" text-anchor="middle" fill="#FFEA00" font-family="Impact, Arial Black, sans-serif" font-style="italic" font-size="42">OFFICIAL KNIT-MAS 97&#x2122;</text>');
+    parts.push('<text x="400" y="132" text-anchor="middle" fill="#FFF3B0" font-family="Courier New, monospace" font-weight="bold" font-size="20">CERTIFICATE OF FESTIVE FITNESS</text>');
+    // Sweater stage box
+    parts.push('<rect x="64" y="176" width="672" height="456" fill="#230F33" stroke="#00FFFF" stroke-width="3"/>');
+    const ox = 80;
+    const oy = 192;
+    const cw = 16;
+    const ch = 13.5;
+    for (let y = 0; y < GRID_H; y += 1) {
+      for (let x = 0; x < GRID_W; x += 1) {
+        const col = rows[y][x];
+        if (!col) continue;
+        const px = ox + x * cw;
+        const py = oy + y * ch;
+        parts.push('<rect x="' + px + '" y="' + py.toFixed(1) + '" width="' + (cw + 0.3) + '" height="' + (ch + 0.3).toFixed(1) + '" fill="' + xmlEsc(col) + '"/>');
+        parts.push('<use href="#vs" x="' + px + '" y="' + py.toFixed(1) + '"/>');
+      }
+    }
+    if (verdict === 'NAUGHTY') {
+      parts.push('<path d="M312 372 Q302 420 320 462 T304 548" fill="none" stroke="#FF39B8" stroke-width="5" stroke-linecap="round"/>');
+    } else if (verdict === 'NICE') {
+      parts.push('<path d="M276 410 L276 488 Q276 502 262 502" fill="none" stroke="#FFEA00" stroke-width="8" stroke-linecap="round"/>');
+    }
+    // Verdict banner
+    parts.push('<rect x="200" y="608" width="400" height="58" fill="' + verdictBg + '" stroke="#170D20" stroke-width="5"/>');
+    parts.push('<text x="400" y="648" text-anchor="middle" fill="' + verdictFg + '" font-family="Impact, Arial Black, sans-serif" font-size="36">&#x2605; ' + xmlEsc(verdict) + ' &#x2605;</text>');
+    // Details block
+    parts.push('<g font-family="Courier New, monospace" font-size="20" font-weight="bold">');
+    const detailLines = [
+      ['DOMAIN', host],
+      ['TLS', tls],
+      ['GROUP', group],
+      [ts.label, ts.value],
+      ['SEED', result.stellarWeather ? ('Stellar Testnet #' + result.stellarWeather.ledgerSequence + ' (mod 8 = ' + seed + ')') : 'Ledger weather unavailable'],
+    ];
+    detailLines.forEach((pair, i) => {
+      const ly = 716 + i * 32;
+      parts.push('<text x="86" y="' + ly + '" fill="#00FFFF">' + xmlEsc(pair[0]) + '</text>');
+      parts.push('<text x="236" y="' + ly + '" fill="#FFF3B0">' + xmlEsc(pair[1]) + '</text>');
+    });
+    parts.push('</g>');
+    // Footer certification
+    parts.push('<line x1="64" y1="868" x2="736" y2="868" stroke="#FF39B8" stroke-width="2" stroke-dasharray="6 4"/>');
+    parts.push('<text x="400" y="895" text-anchor="middle" fill="#FFEA00" font-family="Courier New, monospace" font-size="16" font-weight="bold">One handshake. One ugly sweater. Certified by Knit-Mas 97 on Fly.io Sprites</text>');
+    parts.push('<text x="400" y="920" text-anchor="middle" fill="#C0C0C0" font-family="Courier New, monospace" font-size="12">Seasonal souvenir &#x2022; Single probe observation &#x2022; No security warranty</text>');
+    parts.push('</svg>');
+    return parts.join('\n');
+  }
+
+  // Web Audio 8-bit jingle: Deck the Handshakes (muted by default, 144 BPM)
+  const NOTE_HZ = {
+    C3: 130.81, E3: 164.81, F2: 87.31, G2: 98.00, G3: 196.00, A2: 110.00,
+    D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880.00, B5: 987.77, C6: 1046.50, D6: 1174.66, E6: 1318.51, G6: 1567.98,
+  };
+
+  function playTone(ctx, freq, start, dur, type, gainVal) {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, start);
+    gain.gain.setValueAtTime(0.0001, start);
+    gain.gain.linearRampToValueAtTime(gainVal, start + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(start);
+    osc.stop(start + dur + 0.02);
+  }
+
+  function playVerdictJingle(verdict) {
+    if (!soundEnabled || !audioCtx) return;
+    if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+    const step = 60 / 144 / 2; // eighth note at 144 BPM
+    const t0 = audioCtx.currentTime + 0.04;
+    const melody = ['E5','G5','C6','A5','G5',null,'E5','D5','F5','A5','D6','B5','G5',null,'C6',null];
+    const bass = ['C3',null,'G3',null,'A2',null,'E3',null,'F2',null,'C3',null,'G2',null,'C3',null];
+
+    melody.forEach((n, i) => {
+      if (n && NOTE_HZ[n]) playTone(audioCtx, NOTE_HZ[n], t0 + i * step, step * 1.45, 'square', 0.045);
+    });
+    bass.forEach((n, i) => {
+      if (n && NOTE_HZ[n]) playTone(audioCtx, NOTE_HZ[n], t0 + i * step, step * 1.85, 'triangle', 0.06);
+    });
+
+    const tail = t0 + melody.length * step + 0.04;
+    if (verdict === 'NICE') {
+      playTone(audioCtx, NOTE_HZ.E6, tail, 0.16, 'sine', 0.055);
+      playTone(audioCtx, NOTE_HZ.G6, tail + 0.11, 0.28, 'sine', 0.05);
+    } else if (verdict === 'NAUGHTY') {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(165, tail);
+      osc.frequency.exponentialRampToValueAtTime(52, tail + 0.45);
+      gain.gain.setValueAtTime(0.055, tail);
+      gain.gain.exponentialRampToValueAtTime(0.0001, tail + 0.48);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(tail);
+      osc.stop(tail + 0.5);
+    }
+  }
+
+  function applyResultToUi(result, animate) {
+    currentResult = result;
+    isUnraveled = false;
+    const verdict = result.verdict || 'UNRATED';
+    const seed = result.stellarWeather ? result.stellarWeather.patternSeed : 0;
+
+    // Verdict stamp
+    elVerdictStamp.textContent = verdict;
+    elVerdictStamp.className = 'verdict-stamp ' + (
+      verdict === 'NICE' ? 'stamp-nice' :
+      verdict === 'NAUGHTY' ? 'stamp-naughty' : 'stamp-unrated'
+    );
+    elVerdictHost.textContent = result.host || '—';
+    elRoastText.textContent = result.roast || '—';
+    elGrandmaDialogue.textContent = '“' + (result.roast || '') + '”';
+
+    // Sweater SVG
+    renderSweaterPreview(verdict, seed, animate);
+    elStageCaption.textContent =
+      verdict === 'NICE' ? (result.host + ' • ' + (result.selectedGroup || '') + ' • Certified Sequins!') :
+      verdict === 'NAUGHTY' ? (result.host + ' • ' + (result.selectedGroup || '') + ' • Moths Notified!') :
+      ('UNRATED • ' + (result.failureCategory || 'probe_unavailable'));
+
+    // Certificate button
+    elSaveSvgBtn.disabled = false;
+
+    // TLS Receipt
+    const ts = safeTimestampLabel(result);
+    elRecHost.textContent = result.host || '—';
+    elRecGroup.textContent = result.selectedGroup || 'none observed';
+    elRecProto.textContent = result.protocol ? (result.protocol + (result.cipher ? ' / ' + result.cipher : '')) : '—';
+    elRecTime.textContent = ts.label + ': ' + ts.value;
+    elRecStatus.textContent = verdict === 'UNRATED'
+      ? ('UNRATED (' + (result.failureCategory || 'failure') + ') — NOT saved to drawer')
+      : ('OK — saved to drawer (' + result.drawerCount + '/' + DRAWER_CAPACITY + ')');
+
+    // Weather station
+    if (result.stellarWeather && result.stellarWeather.ok) {
+      elWxNet.textContent = result.stellarWeather.network || 'stellar:testnet';
+      elWxSeq.textContent = 'Pattern seeded by Stellar Testnet ledger #' + result.stellarWeather.ledgerSequence;
+      elWxSeed.textContent = 'seed ' + result.stellarWeather.patternSeed + ' (' + SEED_PALETTES[result.stellarWeather.patternSeed].name + ')';
+      elWxTime.textContent = result.stellarWeather.syncedAt || '—';
+      renderSeedSwatches(result.stellarWeather.patternSeed);
+    } else {
+      elWxNet.textContent = '—';
+      elWxSeq.textContent = 'LEDGER WEATHER UNAVAILABLE';
+      elWxSeed.textContent = 'default fallback swatch (0)';
+      elWxTime.textContent = '—';
+      renderSeedSwatches(null);
+    }
+
+    // Evidence JSON
+    if (result.evidence) {
+      elEvidenceJson.textContent = JSON.stringify(result.evidence, null, 2);
+    }
+  }
+
+  function updateCounter(count, isFull) {
+    elDrawerCounter.textContent = formatCounter(count);
+    elDrawerFullBadge.classList.toggle('show', Boolean(isFull || count >= DRAWER_CAPACITY));
+  }
+
+  function buildMiniSweaterIcon(verdict, seed) {
+    const pal = SEED_PALETTES[((seed || 0) % 8 + 8) % 8];
+    const svg = svgEl('svg', { viewBox: '0 0 36 28', width: 54, height: 42, 'aria-hidden': 'true' });
+    const bodyCol = verdict === 'NICE' ? pal.base : '#6b0d1f';
+    const trimCol = verdict === 'NICE' ? '#FFEA00' : '#555562';
+    svg.appendChild(svgEl('path', {
+      d: 'M12 2 H24 L33 9 L29 14 L25 11 V26 H11 V11 L7 14 L3 9 Z',
+      fill: bodyCol, stroke: trimCol, 'stroke-width': 2, 'stroke-linejoin': 'round',
+    }));
+    if (verdict === 'NICE') {
+      svg.appendChild(svgEl('circle', { cx: 18, cy: 16, r: 3.5, fill: '#FFFFFF' }));
+      svg.appendChild(svgEl('rect', { x: 11, y: 21, width: 14, height: 2.5, fill: pal.accent }));
+    } else {
+      svg.appendChild(svgEl('circle', { cx: 18, cy: 17, r: 3.6, fill: '#170D20', stroke: '#888', 'stroke-width': 1 }));
+      svg.appendChild(svgEl('circle', { cx: 13, cy: 12, r: 1.5, fill: '#170D20' }));
+    }
+    return svg;
+  }
+
+  function renderClothesline(data) {
+    updateCounter(data.drawerCount, data.drawerFull);
+    elClotheslineRow.textContent = '';
+    const items = Array.isArray(data.items) ? data.items : [];
+    if (items.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'empty-line';
+      empty.textContent = 'The clothesline is empty! Inspect a domain above to hang Grandma\'s first real sweater.';
+      elClotheslineRow.appendChild(empty);
+      elClotheslineRope.style.width = '100%';
+      return;
+    }
+
+    items.forEach((item) => {
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'mini-garment ' + (item.verdict === 'NICE' ? 'nice' : 'naughty');
+      card.title = item.host + ' — ' + item.verdict + ' (' + (item.selectedGroup || 'unknown') + ')';
+
+      const pin = document.createElement('span');
+      pin.className = 'pin';
+      card.appendChild(pin);
+
+      card.appendChild(document.createElement('br'));
+      card.appendChild(buildMiniSweaterIcon(item.verdict, item.patternSeed));
+
+      const hostDiv = document.createElement('div');
+      hostDiv.className = 'm-host';
+      hostDiv.textContent = item.host;
+      card.appendChild(hostDiv);
+
+      const vDiv = document.createElement('div');
+      vDiv.className = 'm-verdict';
+      vDiv.textContent = item.verdict;
+      card.appendChild(vDiv);
+
+      const gDiv = document.createElement('div');
+      gDiv.style.color = '#FFF3B0';
+      gDiv.style.fontSize = '9px';
+      gDiv.style.overflow = 'hidden';
+      gDiv.style.textOverflow = 'ellipsis';
+      gDiv.style.whiteSpace = 'nowrap';
+      gDiv.textContent = item.selectedGroup || '—';
+      card.appendChild(gDiv);
+
+      card.addEventListener('click', () => {
+        applyResultToUi({
+          ok: true,
+          host: item.host,
+          verdict: item.verdict,
+          roast: item.roast,
+          selectedGroup: item.selectedGroup,
+          protocol: item.protocol,
+          cipher: item.cipher,
+          probedAt: item.probedAt,
+          retrievedAt: item.retrievedAt,
+          drawerCount: data.drawerCount,
+          stellarWeather: item.ledgerSequence != null ? {
+            ok: true,
+            network: 'stellar:testnet',
+            ledgerSequence: item.ledgerSequence,
+            patternSeed: item.patternSeed || 0,
+            syncedAt: item.retrievedAt,
+          } : null,
+          evidence: {
+            source: 'drawer_history',
+            connectorName: 'flint-canary-audit',
+            outboundAuthHeaderSetByApp: false,
+            host: item.host,
+            selectedGroup: item.selectedGroup,
+            protocol: item.protocol,
+            cipher: item.cipher,
+            probedAt: item.probedAt,
+            retrievedAt: item.retrievedAt,
+            stellarLedgerSequence: item.ledgerSequence,
+            patternSeed: item.patternSeed,
+          },
+        }, true);
+      });
+
+      elClotheslineRow.appendChild(card);
+    });
+    elClotheslineRope.style.width = Math.max(960, items.length * 120) + 'px';
+  }
+
+  async function refreshDrawer() {
+    try {
+      const resp = await fetch('/api/drawer', { cache: 'no-store' });
+      if (!resp.ok) return;
+      const data = await resp.json();
+      if (data && data.ok) renderClothesline(data);
+    } catch {
+      // Leave honest placeholder
+    }
+  }
+
+  async function runInspection() {
+    if (isBusy) return;
+    isBusy = true;
+    const host = elHostSelect.value;
+    elKnitBtn.disabled = true;
+    elSaveSvgBtn.disabled = true;
+    elVerdictStamp.textContent = 'KNITTING...';
+    elVerdictStamp.className = 'verdict-stamp stamp-knitting';
+    elVerdictHost.textContent = host;
+    elRoastText.textContent = 'CONTACTING NORTH POLE CRYPTOGRAPHY DEPARTMENT…';
+    elGrandmaDialogue.textContent = '“Hold still, dear. Checking ' + host + ' through the Fly Sprites Connector…”';
+    renderSweaterPreview('KNITTING', 0, false);
+
+    try {
+      const resp = await fetch('/api/knit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ host }),
+      });
+      const data = await resp.json().catch(() => null);
+      if (resp.status === 429) {
+        const retry = data && data.retryAfterSeconds ? data.retryAfterSeconds : 30;
+        applyResultToUi({
+          ok: false, host, verdict: 'UNRATED',
+          roast: 'Grandma needs a tea break! Too many sweaters per minute. Retry in ' + retry + 's.',
+          failureCategory: 'rate_limited_429',
+          retrievedAt: new Date().toISOString(),
+          drawerCount: Number(elDrawerCounter.textContent) || 0,
+          stellarWeather: null,
+          evidence: { failureCategory: 'rate_limited_429', retryAfterSeconds: retry },
+        }, false);
+        return;
+      }
+      if (!data) {
+        applyResultToUi({
+          ok: false, host, verdict: 'UNRATED',
+          roast: 'The knitting machine ate the evidence. Grandma refuses to invent a verdict.',
+          failureCategory: 'invalid_response',
+          retrievedAt: new Date().toISOString(),
+          drawerCount: Number(elDrawerCounter.textContent) || 0,
+          stellarWeather: null,
+          evidence: { failureCategory: 'invalid_response', httpStatus: resp.status },
+        }, false);
+        return;
+      }
+      applyResultToUi(data, true);
+      playVerdictJingle(data.verdict);
+      refreshDrawer();
+    } catch {
+      applyResultToUi({
+        ok: false, host, verdict: 'UNRATED',
+        roast: 'The knitting machine ate the evidence. Grandma refuses to invent a verdict.',
+        failureCategory: 'network_error',
+        retrievedAt: new Date().toISOString(),
+        drawerCount: Number(elDrawerCounter.textContent) || 0,
+        stellarWeather: null,
+        evidence: { failureCategory: 'network_error' },
+      }, false);
+    } finally {
+      isBusy = false;
+      elKnitBtn.disabled = false;
+    }
+  }
+
+  // Event listeners
+  elKnitBtn.addEventListener('click', runInspection);
+
+  elSaveSvgBtn.addEventListener('click', () => {
+    if (!currentResult) return;
+    const svgText = buildCertificateSvg(currentResult);
+    const blob = new Blob([svgText], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const datePart = (currentResult.probedAt || currentResult.retrievedAt || new Date().toISOString()).slice(0, 10);
+    const safeHost = String(currentResult.host || 'site').replace(/[^a-z0-9.-]/gi, '');
+    const safeVerdict = String(currentResult.verdict || 'UNRATED').replace(/[^A-Z]/g, '');
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'knitmas97-' + safeHost + '-' + safeVerdict + '-' + datePart + '.svg';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
+
+  elUnravelBtn.addEventListener('click', () => {
+    currentResult = null;
+    isUnraveled = true;
+    elSaveSvgBtn.disabled = true;
+    elVerdictStamp.textContent = 'UNRAVELED';
+    elVerdictStamp.className = 'verdict-stamp stamp-idle';
+    elVerdictHost.textContent = 'local preview cleared';
+    elRoastText.textContent = '“Local embarrassment removed. Historical embarrassment remains.”';
+    elGrandmaDialogue.textContent = '“Local embarrassment removed. Historical embarrassment remains.”';
+    elStageCaption.textContent = 'Server drawer untouched — refresh or inspect again!';
+    renderUnraveledBall();
+  });
+
+  elSoundBtn.addEventListener('click', () => {
+    soundEnabled = !soundEnabled;
+    if (soundEnabled && !audioCtx) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) audioCtx = new AC();
+    }
+    elSoundBtn.setAttribute('aria-pressed', String(soundEnabled));
+    elSoundBtn.classList.toggle('active-sound', soundEnabled);
+    elSoundIcon.textContent = soundEnabled ? '🔊' : '🔇';
+    elSoundText.textContent = soundEnabled ? 'SOUND ON' : 'SOUND OFF';
+    if (soundEnabled) playVerdictJingle(currentResult ? currentResult.verdict : 'NICE');
+  });
+
+  // Reduce Motion preference
+  function setReduceMotion(val) {
+    reduceMotion = Boolean(val);
+    elMotionToggle.checked = reduceMotion;
+    document.body.classList.toggle('reduce-motion', reduceMotion);
+    try { localStorage.setItem('knitmas97_reduce_motion', reduceMotion ? '1' : '0'); } catch {}
+  }
+
+  elMotionToggle.addEventListener('change', (e) => setReduceMotion(e.target.checked));
+
+  // Konami Code easter egg: GRANDMA OVERCLOCKED
+  const KONAMI = ['ArrowUp','ArrowUp','ArrowDown','ArrowDown','ArrowLeft','ArrowRight','ArrowLeft','ArrowRight','b','a'];
+  let konamiIdx = 0;
+  document.addEventListener('keydown', (e) => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (k === KONAMI[konamiIdx]) {
+      konamiIdx += 1;
+      if (konamiIdx === KONAMI.length) {
+        konamiIdx = 0;
+        overclocked = !overclocked;
+        document.body.classList.toggle('overclocked', overclocked);
+        elGrandmaFace.textContent = overclocked
+          ? '(▀̿Ĺ̯▀̿ ̿)\n /|🧶|\\\n  /  \\'
+          : '(• ε •)\n /|🧶|\\\n  /  \\';
+        if (currentResult && !isUnraveled) {
+          renderSweaterPreview(currentResult.verdict, currentResult.stellarWeather ? currentResult.stellarWeather.patternSeed : 0, false);
+        }
+        elGrandmaDialogue.textContent = overclocked
+          ? '“128-BIT CHRISTMAS SPIRIT ENGAGED. Double reindeer deployed.”'
+          : '“Back to regular bifocals, dear.”';
+      }
+    } else {
+      konamiIdx = k === KONAMI[0] ? 1 : 0;
+    }
+  });
+
+  // Init
+  let initMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  try {
+    const saved = localStorage.getItem('knitmas97_reduce_motion');
+    if (saved === '1') initMotion = true;
+    else if (saved === '0') initMotion = false;
+  } catch {}
+  setReduceMotion(initMotion);
+  renderSeedSwatches(null);
+  renderIdleHanger();
+  refreshDrawer();
+})();
+</script>
+</body>
+</html>

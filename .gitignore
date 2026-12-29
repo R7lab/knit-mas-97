@@ -1,0 +1,8 @@
+.local/
+data/
+node_modules/
+*.log
+*.tmp
+.DS_Store
+__pycache__/
+*.pyc
