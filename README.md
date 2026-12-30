@@ -3,6 +3,8 @@
 ### *The Internet's Least Tasteful TLS Inspector*
 **Fly.io Hack-mas 2026 Entry #2 · Targeting the $1,000 *Ugliest Sweater Award***
 
+[![PQC TLS cloudflare.com](https://pqc.r7ai.xyz/badge/cloudflare.com.svg)](https://pqc.r7ai.xyz/badge) [![PQC TLS github.com](https://pqc.r7ai.xyz/badge/github.com.svg)](https://pqc.r7ai.xyz/badge)
+
 > Your website has encryption. But would Grandma wear it?
 
 **Live Sprite:** https://knit-mas-97-casbr.sprites.app  
